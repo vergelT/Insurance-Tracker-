@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insurance Claim Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-navy:#182338;
+    --ink-navy-light:#26385a;
+    --paper:#FAF7F0;
+    --paper-dark:#F0EADA;
+    --stamp-red:#A23A2E;
+    --stamp-red-dark:#7c2c22;
+    --tab-gold:#B9862E;
+    --tab-gold-light:#d9ab5c;
+    --text-dark:#232323;
+    --text-muted:#726a5b;
+    --line:#d8cfba;
+    --green:#3f6b4a;
+    --shadow: 0 8px 24px rgba(24,35,56,0.12);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper-dark);
+    color:var(--text-dark);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  /* header */
+  .masthead{
+    background:var(--ink-navy);
+    color:var(--paper);
+    padding:28px 32px 0 32px;
+    position:relative;
+  }
+  .masthead-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:16px;
+    max-width:1180px;
+    margin:0 auto;
+    padding-bottom:22px;
+  }
+  .brand-eyebrow{
+    font-family:'Special Elite',monospace;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:var(--tab-gold-light);
+    margin:0 0 6px 0;
+  }
+  h1.brand-title{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:32px;
+    margin:0;
+    letter-spacing:-.01em;
+  }
+  .masthead-stats{
+    display:flex;
+    gap:22px;
+    flex-wrap:wrap;
+  }
+  .mini-stat{
+    text-align:right;
+  }
+  .mini-stat .num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:22px;
+    font-weight:700;
+    color:var(--paper);
+    display:block;
+    line-height:1.1;
+  }
+  .mini-stat .lbl{
+    font-size:10px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#a9b6cc;
+  }
+  /* folder tabs */
+  .tabs{
+    max-width:1180px;
+    margin:0 auto;
+    display:flex;
+    gap:6px;
+  }
+  .tab-btn{
+    font-family:'Special Elite',monospace;
+    font-size:13px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    background:var(--ink-navy-light);
+    color:#c7d2e6;
+    border:none;
+    padding:12px 22px 14px 22px;
+    border-radius:8px 8px 0 0;
+    cursor:pointer;
+    position:relative;
+    top:1px;
+    transition:background .15s ease, color .15s ease;
+  }
+  .tab-btn.active{
+    background:var(--paper);
+    color:var(--ink-navy);
+  }
+  .tab-btn:not(.active):hover{
+    background:#31456c;
+    color:#fff;
+  }
+  main{
+    max-width:1180px;
+    margin:0 auto;
+    padding:28px 32px 60px 32px;
+  }
+  .panel{
+    background:var(--paper);
+    border-radius:0 10px 10px 10px;
+    box-shadow:var(--shadow);
+    padding:28px;
+  }
+  /* dashboard stat cards */
+  .stat-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:14px;
+    margin-bottom:26px;
+  }
+  .stat-card{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:16px 18px;
+    background:linear-gradient(180deg, #fff, var(--paper));
+  }
+  .stat-card .num{
+    font-family:'Fraunces',serif;
+    font-size:30px;
+    font-weight:600;
+    color:var(--ink-navy);
+    line-height:1;
+  }
+  .stat-card .lbl{
+    margin-top:6px;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+  }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+  }
+  .section-head h2{
+    font-family:'Fraunces',serif;
+    font-size:21px;
+    margin:0;
+    font-weight:600;
+    color:var(--ink-navy);
+  }
+  .search-box{
+    display:flex;
+    align-items:center;
+    border:1px solid var(--line);
+    border-radius:7px;
+    padding:8px 12px;
+    background:#fff;
+    min-width:220px;
+  }
+  .search-box input{
+    border:none;
+    outline:none;
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    width:100%;
+    background:transparent;
+  }
+  .search-box svg{flex:none;color:var(--text-muted);}
+  /* ledger table */
+  .ledger-wrap{
+    border:1px solid var(--line);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13.5px;
+  }
+  thead tr{
+    background:var(--ink-navy);
+  }
+  thead th{
+    text-align:left;
+    font-family:'Special Elite',monospace;
+    font-weight:400;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:#c7d2e6;
+    padding:11px 14px;
+  }
+  tbody tr{
+    border-top:1px solid var(--line);
+    transition:background .12s ease;
+  }
+  tbody tr:hover{
+    background:#f4efe1;
+  }
+  tbody td{
+    padding:12px 14px;
+    vertical-align:top;
+  }
+  td.plate, .mono{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:600;
+    color:var(--ink-navy);
+    letter-spacing:.02em;
+  }
+  td.tp-list{
+    font-size:12.5px;
+    color:var(--text-muted);
+  }
+  .claim-id{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--tab-gold);
+    font-weight:700;
+  }
+  .row-actions{
+    display:flex;
+    gap:8px;
+  }
+  .icon-btn{
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:6px;
+    padding:6px 8px;
+    cursor:pointer;
+    font-size:12px;
+    color:var(--ink-navy);
+    display:flex;
+    align-items:center;
+    gap:5px;
+    transition:all .12s ease;
+  }
+  .icon-btn:hover{border-color:var(--ink-navy); background:var(--paper-dark);}
+  .icon-btn.danger:hover{border-color:var(--stamp-red); color:var(--stamp-red-dark); background:#fbeae7;}
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--text-muted);
+  }
+  .empty-state .stamp{
+    font-family:'Special Elite',monospace;
+    display:inline-block;
+    border:3px solid var(--stamp-red);
+    color:var(--stamp-red);
+    padding:10px 22px;
+    border-radius:4px;
+    transform:rotate(-4deg);
+    font-size:15px;
+    letter-spacing:.1em;
+    margin-bottom:16px;
+    opacity:.85;
+  }
+  .empty-state p{margin:4px 0; font-size:13.5px;}
+  /* Data entry form */
+  .form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px 20px;
+  }
+  @media (max-width:640px){ .form-grid{grid-template-columns:1fr;} }
+  .field label{
+    display:block;
+    font-family:'Special Elite',monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin-bottom:6px;
+  }
+  .field input, .field select{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:10px 12px;
+    font-family:'Inter',sans-serif;
+    font-size:14.5px;
+    background:#fff;
+    color:var(--text-dark);
+    outline:none;
+    transition:border-color .12s ease, box-shadow .12s ease;
+  }
+  .field input:focus, .field select:focus{
+    border-color:var(--ink-navy);
+    box-shadow:0 0 0 3px rgba(24,35,56,0.1);
+  }
+  .divider-label{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:30px 0 16px 0;
+  }
+  .divider-label span{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:16px;
+    color:var(--ink-navy);
+    white-space:nowrap;
+  }
+  .divider-label::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+  .tp-card{
+    border:1px dashed var(--line);
+    border-radius:8px;
+    padding:16px;
+    margin-bottom:12px;
+    background:var(--paper-dark);
+    position:relative;
+  }
+  .tp-card .tp-index{
+    position:absolute;
+    top:-10px;
+    left:14px;
+    background:var(--tab-gold);
+    color:#fff;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    font-weight:700;
+    padding:2px 9px;
+    border-radius:10px;
+  }
+  .tp-remove{
+    position:absolute;
+    top:10px;
+    right:10px;
+    background:none;
+    border:none;
+    color:var(--stamp-red);
+    cursor:pointer;
+    font-size:12px;
+    font-family:'Inter',sans-serif;
+  }
+  .add-tp-btn{
+    background:none;
+    border:1.5px dashed var(--ink-navy);
+    color:var(--ink-navy);
+    border-radius:7px;
+    padding:10px 16px;
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    width:100%;
+    transition:background .12s ease;
+  }
+  .add-tp-btn:hover{background:#eee6d3;}
+  .form-actions{
+    display:flex;
+    gap:12px;
+    justify-content:flex-end;
+    margin-top:28px;
+    border-top:1px solid var(--line);
+    padding-top:20px;
+  }
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    padding:11px 22px;
+    border-radius:7px;
+    border:none;
+    cursor:pointer;
+    transition:opacity .12s ease, transform .08s ease;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn-primary{
+    background:var(--stamp-red);
+    color:#fff;
+  }
+  .btn-primary:hover{background:var(--stamp-red-dark);}
+  .btn-ghost{
+    background:transparent;
+    color:var(--text-muted);
+    border:1px solid var(--line);
+  }
+  .btn-ghost:hover{background:var(--paper-dark);}
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink-navy);
+    color:#fff;
+    padding:12px 22px;
+    border-radius:8px;
+    font-size:13.5px;
+    font-weight:500;
+    opacity:0;
+    pointer-events:none;
+    transition:all .25s ease;
+    box-shadow:var(--shadow);
+    z-index:50;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  .loading-row{
+    text-align:center;
+    padding:40px;
+    color:var(--text-muted);
+    font-size:13.5px;
+  }
+  .helper-text{
+    font-size:12px;
+    color:var(--text-muted);
+    margin-top:-8px;
+    margin-bottom:18px;
+  }
+  .reset-link{
+    font-size:11.5px;
+    color:var(--text-muted);
+    text-decoration:underline;
+    cursor:pointer;
+    background:none;
+    border:none;
+    padding:0;
+  }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-top">
+    <div>
+      <p class="brand-eyebrow">Case File Register — Shared Access, No Login Required</p>
+      <h1 class="brand-title">Insurance Claim Dashboard</h1>
+    </div>
+    <div class="masthead-stats">
+      <div class="mini-stat">
+        <span class="num" id="statTotal">0</span>
+        <span class="lbl">Claims Filed</span>
+      </div>
+      <div class="mini-stat">
+        <span class="num" id="statAgencies">0</span>
+        <span class="lbl">Agencies</span>
+      </div>
+      <div class="mini-stat">
+        <span class="num" id="statTP">0</span>
+        <span class="lbl">Third Parties</span>
+      </div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="tab-btn" data-tab="entry" onclick="switchTab('entry')">Data Entry</button>
+  </div>
+</div>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="panel-dashboard" class="panel">
+    <div class="stat-row">
+      <div class="stat-card"><div class="num" id="cardTotal">0</div><div class="lbl">Total Claims</div></div>
+      <div class="stat-card"><div class="num" id="cardEntities">0</div><div class="lbl">Entities</div></div>
+      <div class="stat-card"><div class="num" id="cardDrivers">0</div><div class="lbl">Drivers</div></div>
+      <div class="stat-card"><div class="num" id="cardAgencies">0</div><div class="lbl">Agencies</div></div>
+    </div>
+
+    <div class="section-head">
+      <h2>Claim Ledger</h2>
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" type="text" placeholder="Search plate no, entity, driver, agency..." oninput="renderTable()">
+      </div>
+    </div>
+
+    <div class="ledger-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Claim #</th>
+            <th>Plate No.</th>
+            <th>Entity</th>
+            <th>Driver</th>
+            <th>Agency</th>
+            <th>Third Party(s)</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="7" class="loading-row">Loading claims…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- DATA ENTRY -->
+  <section id="panel-entry" class="panel" style="display:none;">
+    <div class="section-head">
+      <h2 id="entryHeading">File a New Claim</h2>
+      <button class="reset-link" onclick="clearAllData()">Clear all saved claims</button>
+    </div>
+
+    <form id="claimForm" onsubmit="return false;">
+      <input type="hidden" id="claimId">
+      <div class="form-grid">
+        <div class="field">
+          <label for="plateNo">Plate No.</label>
+          <input id="plateNo" type="text" placeholder="e.g. ABC 1234" required>
+        </div>
+        <div class="field">
+          <label for="entity">Entity</label>
+          <input id="entity" type="text" placeholder="Company / individual name" required>
+        </div>
+        <div class="field">
+          <label for="driverName">Driver Name</label>
+          <input id="driverName" type="text" placeholder="Full name of driver" required>
+        </div>
+        <div class="field">
+          <label for="agency">Agency</label>
+          <input id="agency" type="text" placeholder="Insurance agency" required>
+        </div>
+      </div>
+
+      <div class="divider-label"><span>Third Party Details</span></div>
+      <div id="tpContainer"></div>
+      <button type="button" class="add-tp-btn" onclick="addThirdParty()">+ Add Another Third Party</button>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" onclick="resetForm()">Cancel</button>
+        <button type="button" class="btn btn-primary" id="submitBtn" onclick="saveClaim()">File Claim</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let claims = [];
+let tpCounter = 0;
+
+function uid(){ return 'C-' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random()*90+10); }
+
+async function loadClaims(){
+  try{
+    const res = await window.storage.get('claims', true);
+    claims = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    claims = [];
+  }
+  renderTable();
+  renderStats();
+}
+
+async function persist(){
+  try{
+    const result = await window.storage.set('claims', JSON.stringify(claims), true);
+    if(!result){ showToast('Could not save — please try again.'); }
+  }catch(e){
+    showToast('Storage error — changes may not be saved.');
+  }
+}
+
+function switchTab(tab){
+  document.getElementById('panel-dashboard').style.display = tab === 'dashboard' ? 'block' : 'none';
+  document.getElementById('panel-entry').style.display = tab === 'entry' ? 'block' : 'none';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if(tab === 'entry' && !document.getElementById('claimId').value){
+    resetForm();
+  }
+}
+
+function addThirdParty(name, plate){
+  tpCounter++;
+  const id = 'tp' + tpCounter + '_' + Math.random().toString(36).slice(2,7);
+  const wrap = document.createElement('div');
+  wrap.className = 'tp-card';
+  wrap.id = id;
+  wrap.innerHTML = `
+    <span class="tp-index">TP ${document.querySelectorAll('.tp-card').length + 1}</span>
+    <button type="button" class="tp-remove" onclick="removeThirdParty('${id}')">Remove</button>
+    <div class="form-grid" style="margin-top:6px;">
+      <div class="field">
+        <label>Name</label>
+        <input type="text" class="tp-name" placeholder="Third party name" value="${escapeAttr(name||'')}">
+      </div>
+      <div class="field">
+        <label>Plate No.</label>
+        <input type="text" class="tp-plate" placeholder="Third party plate no." value="${escapeAttr(plate||'')}">
+      </div>
+    </div>
+  `;
+  document.getElementById('tpContainer').appendChild(wrap);
+  reindexThirdParties();
+}
+
+function removeThirdParty(id){
+  const el = document.getElementById(id);
+  if(el) el.remove();
+  reindexThirdParties();
+}
+
+function reindexThirdParties(){
+  document.querySelectorAll('.tp-card').forEach((card, i) => {
+    card.querySelector('.tp-index').textContent = 'TP ' + (i+1);
+  });
+}
+
+function escapeAttr(s){
+  return String(s).replace(/"/g,'&quot;');
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function resetForm(){
+  document.getElementById('claimId').value = '';
+  document.getElementById('plateNo').value = '';
+  document.getElementById('entity').value = '';
+  document.getElementById('driverName').value = '';
+  document.getElementById('agency').value = '';
+  document.getElementById('tpContainer').innerHTML = '';
+  document.getElementById('entryHeading').textContent = 'File a New Claim';
+  document.getElementById('submitBtn').textContent = 'File Claim';
+  addThirdParty();
+}
+
+async function saveClaim(){
+  const plateNo = document.getElementById('plateNo').value.trim();
+  const entity = document.getElementById('entity').value.trim();
+  const driverName = document.getElementById('driverName').value.trim();
+  const agency = document.getElementById('agency').value.trim();
+
+  if(!plateNo || !entity || !driverName || !agency){
+    showToast('Please fill in all required fields.');
+    return;
+  }
+
+  const thirdParties = Array.from(document.querySelectorAll('.tp-card')).map(card => ({
+    name: card.querySelector('.tp-name').value.trim(),
+    plateNo: card.querySelector('.tp-plate').value.trim()
+  })).filter(tp => tp.name || tp.plateNo);
+
+  const existingId = document.getElementById('claimId').value;
+
+  if(existingId){
+    const idx = claims.findIndex(c => c.id === existingId);
+    if(idx > -1){
+      claims[idx] = { ...claims[idx], plateNo, entity, driverName, agency, thirdParties };
+    }
+    showToast('Claim updated.');
+  }else{
+    claims.unshift({
+      id: uid(),
+      dateFiled: new Date().toISOString(),
+      plateNo, entity, driverName, agency, thirdParties
+    });
+    showToast('Claim filed successfully.');
+  }
+
+  await persist();
+  renderTable();
+  renderStats();
+  resetForm();
+  switchTab('dashboard');
+}
+
+function editClaim(id){
+  const c = claims.find(x => x.id === id);
+  if(!c) return;
+  switchTab('entry');
+  document.getElementById('claimId').value = c.id;
+  document.getElementById('plateNo').value = c.plateNo;
+  document.getElementById('entity').value = c.entity;
+  document.getElementById('driverName').value = c.driverName;
+  document.getElementById('agency').value = c.agency;
+  document.getElementById('tpContainer').innerHTML = '';
+  if(c.thirdParties && c.thirdParties.length){
+    c.thirdParties.forEach(tp => addThirdParty(tp.name, tp.plateNo));
+  }else{
+    addThirdParty();
+  }
+  document.getElementById('entryHeading').textContent = 'Editing Claim ' + c.id;
+  document.getElementById('submitBtn').textContent = 'Save Changes';
+}
+
+async function deleteClaim(id){
+  if(!confirm('Delete this claim permanently?')) return;
+  claims = claims.filter(c => c.id !== id);
+  await persist();
+  renderTable();
+  renderStats();
+  showToast('Claim deleted.');
+}
+
+async function clearAllData(){
+  if(!confirm('This will permanently delete ALL saved claims. Continue?')) return;
+  claims = [];
+  await persist();
+  renderTable();
+  renderStats();
+  resetForm();
+  showToast('All claims cleared.');
+}
+
+function renderStats(){
+  document.getElementById('statTotal').textContent = claims.length;
+  document.getElementById('cardTotal').textContent = claims.length;
+  document.getElementById('cardEntities').textContent = new Set(claims.map(c=>c.entity.toLowerCase())).size;
+  document.getElementById('cardDrivers').textContent = new Set(claims.map(c=>c.driverName.toLowerCase())).size;
+  const agencies = new Set(claims.map(c=>c.agency.toLowerCase()));
+  document.getElementById('cardAgencies').textContent = agencies.size;
+  document.getElementById('statAgencies').textContent = agencies.size;
+  const tpTotal = claims.reduce((sum,c)=> sum + (c.thirdParties ? c.thirdParties.length : 0), 0);
+  document.getElementById('statTP').textContent = tpTotal;
+}
+
+function renderTable(){
+  const body = document.getElementById('tableBody');
+  const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+
+  let list = claims;
+  if(q){
+    list = claims.filter(c =>
+      c.plateNo.toLowerCase().includes(q) ||
+      c.entity.toLowerCase().includes(q) ||
+      c.driverName.toLowerCase().includes(q) ||
+      c.agency.toLowerCase().includes(q) ||
+      (c.thirdParties||[]).some(tp => (tp.name||'').toLowerCase().includes(q) || (tp.plateNo||'').toLowerCase().includes(q))
+    );
+  }
+
+  if(list.length === 0){
+    body.innerHTML = `<tr><td colspan="7">
+      <div class="empty-state">
+        <div class="stamp">NO CLAIMS ON FILE</div>
+        <p>${claims.length === 0 ? 'Nothing filed yet — head to Data Entry to open your first claim.' : 'No claims match your search.'}</p>
+      </div>
+    </td></tr>`;
+    return;
+  }
+
+  body.innerHTML = list.map(c => {
+    const tpText = (c.thirdParties && c.thirdParties.length)
+      ? c.thirdParties.map(tp => `${escapeHtml(tp.name||'—')} (${escapeHtml(tp.plateNo||'—')})`).join('; ')
+      : '—';
+    const dateStr = c.dateFiled ? new Date(c.dateFiled).toLocaleDateString() : '';
+    return `
+      <tr>
+        <td><span class="claim-id">${c.id}</span><br><span style="font-size:11px;color:var(--text-muted);">${dateStr}</span></td>
+        <td class="plate">${escapeHtml(c.plateNo)}</td>
+        <td>${escapeHtml(c.entity)}</td>
+        <td>${escapeHtml(c.driverName)}</td>
+        <td>${escapeHtml(c.agency)}</td>
+        <td class="tp-list">${tpText}</td>
+        <td>
+          <div class="row-actions">
+            <button class="icon-btn" onclick="editClaim('${c.id}')">Edit</button>
+            <button class="icon-btn danger" onclick="deleteClaim('${c.id}')">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 2600);
+}
+
+addThirdParty();
+loadClaims();
+</script>
+
+</body>
+</html>
